@@ -76,6 +76,8 @@ export default class PluginTogglePlugin extends Plugin {
       callback: () => this.togglePopup(),
     });
 
+    this.addRibbonIcon('puzzle', 'Plugin Toggle: Open overlay', () => this.togglePopup());
+
     const item = this.addStatusBarItem();
     setIcon(item, 'puzzle');
     item.setAttribute('aria-label', 'Toggle plugins');

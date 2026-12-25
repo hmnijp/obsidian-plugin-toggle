@@ -36,7 +36,10 @@ export class PluginToggleSettingTab extends PluginSettingTab {
       cls: 'plugin-toggle-settings-desc',
     });
 
-    new Setting(containerEl)
+    const ownSettings = containerEl.createDiv({ cls: 'plugin-toggle-settings-block' });
+    ownSettings.createDiv({ text: 'Plugin settings', cls: 'plugin-toggle-settings-block-title' });
+
+    new Setting(ownSettings)
       .setName('Show settings row')
       .setDesc('Show a row with a button that opens this plugin\'s settings at the bottom of the popup.')
       .addToggle((toggle) =>
@@ -48,7 +51,7 @@ export class PluginToggleSettingTab extends PluginSettingTab {
           }),
       );
 
-    new Setting(containerEl)
+    new Setting(ownSettings)
       .setName('Popup scale')
       .setDesc('Scale of the plugin toggle popup.')
       .addSlider((slider) =>

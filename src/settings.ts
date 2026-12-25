@@ -8,10 +8,12 @@ export interface PluginEntry {
 
 export interface PluginToggleSettings {
   managedPlugins: Record<string, PluginEntry>;
+  showSettingsRow: boolean;
 }
 
 export const DEFAULT_SETTINGS: PluginToggleSettings = {
   managedPlugins: {},
+  showSettingsRow: true,
 };
 
 export class PluginToggleSettingTab extends PluginSettingTab {
@@ -31,6 +33,18 @@ export class PluginToggleSettingTab extends PluginSettingTab {
       text: 'Select plugins that will appear in the quick toggle popup. Only checked plugins are shown in the status bar overlay.',
       cls: 'plugin-toggle-settings-desc',
     });
+
+    new Setting(containerEl)
+      .setName('Show settings row')
+      .setDesc('Show a row with a button that opens this plugin\'s settings at the bottom of the popup.')
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.showSettingsRow)
+          .onChange(async (value) => {
+            this.plugin.settings.showSettingsRow = value;
+            await this.plugin.saveSettings();
+          }),
+      );
 
     const manifests = (this.app as any).plugins.manifests as Record<string, any>;
     const enabledPlugins = (this.app as any).plugins.enabledPlugins as Set<string>;

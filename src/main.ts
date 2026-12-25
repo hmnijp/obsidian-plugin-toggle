@@ -108,7 +108,7 @@ export default class PluginTogglePlugin extends Plugin {
       for (const id of arr) {
         managedPlugins[id] = { toggle: true, hotkeys: oldHotkeys[id] ?? [] };
       }
-      this.settings = { managedPlugins };
+      this.settings = Object.assign({}, DEFAULT_SETTINGS, data, { managedPlugins });
     } else {
       this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
     }

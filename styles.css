@@ -48,6 +48,29 @@
   border-radius: var(--radius-s);
 }
 
+.plugin-toggle-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
+  padding: var(--size-4-1) var(--size-4-4) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.plugin-toggle-popup-footer-name {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.plugin-toggle-popup-footer-button {
+  height: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
 .plugin-toggle-settings-desc {
   margin-bottom: var(--size-4-4);
   color: var(--text-muted);

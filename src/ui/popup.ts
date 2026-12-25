@@ -26,7 +26,6 @@ export class PluginTogglePopup {
 
     if (ids.length === 0) {
       this.containerEl.createEl('p', { text: 'No plugins selected. Configure in settings.' });
-      return;
     }
 
     for (const id of ids) {
@@ -68,6 +67,23 @@ export class PluginTogglePopup {
       } else {
         setting.settingEl.addClass('plugin-toggle-disabled');
       }
+    }
+
+    if (this.plugin.settings.showSettingsRow) {
+      const footer = this.containerEl.createDiv({ cls: 'plugin-toggle-popup-footer' });
+      const settingsButton = footer.createEl('button', {
+        cls: 'plugin-toggle-gear plugin-toggle-popup-footer-button',
+        attr: { 'aria-label': 'Open plugin toggle settings', type: 'button' },
+      });
+      setIcon(settingsButton, 'settings');
+      settingsButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const setting = (this.plugin.app as any).setting;
+        setting.open();
+        setting.openTabById(this.plugin.manifest.id);
+        this.close();
+      });
+      footer.createSpan({ text: 'Plugin Toggle', cls: 'plugin-toggle-popup-footer-name' });
     }
 
     window.setTimeout(() => {

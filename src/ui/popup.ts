@@ -13,6 +13,7 @@ export class PluginTogglePopup {
 
   open() {
     this.containerEl = document.body.createDiv({ cls: 'plugin-toggle-popup' });
+    this.containerEl.style.setProperty('--plugin-toggle-popup-scale', String(this.plugin.settings.popupScale ?? 1));
 
     const manifests = (this.plugin.app as any).plugins.manifests as Record<string, any>;
     const enabledPlugins = (this.plugin.app as any).plugins.enabledPlugins as Set<string>;

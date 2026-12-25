@@ -9,11 +9,13 @@ export interface PluginEntry {
 export interface PluginToggleSettings {
   managedPlugins: Record<string, PluginEntry>;
   showSettingsRow: boolean;
+  popupScale: number;
 }
 
 export const DEFAULT_SETTINGS: PluginToggleSettings = {
   managedPlugins: {},
   showSettingsRow: true,
+  popupScale: 1,
 };
 
 export class PluginToggleSettingTab extends PluginSettingTab {
@@ -42,6 +44,20 @@ export class PluginToggleSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.showSettingsRow)
           .onChange(async (value) => {
             this.plugin.settings.showSettingsRow = value;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName('Popup scale')
+      .setDesc('Scale of the plugin toggle popup.')
+      .addSlider((slider) =>
+        slider
+          .setLimits(0.75, 1.5, 0.05)
+          .setValue(this.plugin.settings.popupScale)
+          .setDynamicTooltip()
+          .onChange(async (value) => {
+            this.plugin.settings.popupScale = value;
             await this.plugin.saveSettings();
           }),
       );

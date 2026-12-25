@@ -84,6 +84,7 @@ npm run build
     <Vault>/.obsidian/plugins/<plugin-id>/
     ```
 - Reload Obsidian and enable the plugin in **Settings → Community plugins**.
+- After copying `main.js` (and `styles.css`), reload the plugin in Obsidian: `obsidian plugin:reload id=<plugin-id>` (use the plugin's `id` from `manifest.json`).
 
 ## Commands & settings
 

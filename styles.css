@@ -52,11 +52,23 @@
 .plugin-toggle-popup-footer {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: var(--size-4-1);
   margin-top: var(--size-4-1);
   padding: var(--size-4-1) var(--size-4-4) 0;
   border-top: 1px solid var(--background-modifier-border);
+}
+
+.plugin-toggle-popup-footer-left,
+.plugin-toggle-popup-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.plugin-toggle-popup-footer-button.is-active {
+  opacity: 1;
+  color: var(--text-accent);
 }
 
 .plugin-toggle-popup-footer-name {

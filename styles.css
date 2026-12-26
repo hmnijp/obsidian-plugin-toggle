@@ -18,6 +18,13 @@
   zoom: var(--plugin-toggle-popup-scale, 1);
 }
 
+.is-mobile .plugin-toggle-popup {
+  bottom: calc(var(--safe-area-inset-bottom, 0px) + 96px);
+  right: calc(var(--safe-area-inset-right, 0px) + var(--size-4-3));
+  max-width: calc(100vw - var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px) - var(--size-4-6));
+  max-height: calc(100vh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 164px);
+}
+
 .plugin-toggle-popup .setting-item {
   padding: var(--size-4-1) var(--size-4-4);
   border-bottom: none;

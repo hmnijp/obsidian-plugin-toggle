@@ -1,6 +1,5 @@
-import { App, PluginSettingTab, Setting, setIcon } from 'obsidian';
+import { App, PluginSettingTab, Setting, setIcon, type SettingDefinitionItem, type SettingGroupItem } from 'obsidian';
 import type PluginTogglePlugin from './main';
-import type { AppWithInternals } from './types';
 
 export interface PluginEntry {
   toggle: boolean;
@@ -28,90 +27,109 @@ export class PluginToggleSettingTab extends PluginSettingTab {
     this.icon = 'puzzle';
   }
 
-  display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const manifests = this.plugin.appInternal.plugins.manifests;
 
-    containerEl.createEl('p', {
-      text: 'Select plugins that will appear in the quick toggle popup. Only checked plugins are shown in the status bar overlay.',
-      cls: 'plugin-toggle-settings-desc',
+    const pluginItems: SettingGroupItem[] = Object.entries(manifests)
+      .sort(([, a], [, b]) => (a.name || '').localeCompare(b.name || ''))
+      .map(([id, manifest]) => ({
+        id: `plugin-${id}`,
+        name: manifest.name || id,
+        desc: manifest.description || '',
+        render: (setting: Setting) => {
+          this.renderPluginRow(setting, id);
+        },
+      }));
+
+    const pluginListItems: SettingGroupItem[] = [
+      {
+        id: 'plugins-description',
+        name: 'Select plugins that will appear in the quick toggle popup. Only checked plugins are shown in the status bar overlay.',
+        searchable: false,
+        render: (setting: Setting) => {
+          setting.settingEl.empty();
+          setting.settingEl.addClass('plugin-toggle-settings-desc');
+          setting.settingEl.createEl('p', {
+            text: 'Select plugins that will appear in the quick toggle popup. Only checked plugins are shown in the status bar overlay.',
+          });
+        },
+      },
+      ...(pluginItems.length > 0
+        ? pluginItems
+        : [{ id: 'no-plugins', name: 'No plugins found.', searchable: false } satisfies SettingGroupItem]),
+    ];
+
+    return [
+      {
+        type: 'group',
+        id: 'popup',
+        heading: 'Popup',
+        cls: 'plugin-toggle-settings-block',
+        items: [
+          {
+            name: 'Show settings row',
+            desc: 'Show a row with a button that opens this plugin\'s settings at the bottom of the popup.',
+            control: { type: 'toggle', key: 'showSettingsRow' },
+          },
+          {
+            name: 'Popup scale',
+            desc: 'Scale of the plugin toggle popup.',
+            control: { type: 'slider', key: 'popupScale', min: 0.75, max: 1.5, step: 0.05 },
+          },
+        ],
+      },
+      {
+        type: 'group',
+        id: 'plugins',
+        heading: 'Plugins',
+        items: pluginListItems,
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    return (this.plugin.settings as unknown as Record<string, unknown>)[key];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    (this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
+    await this.plugin.saveSettings();
+  }
+
+  private renderPluginRow(setting: Setting, id: string): void {
+    const app = this.plugin.appInternal;
+    const manifest = app.plugins.manifests[id];
+    const isEnabled = app.plugins.enabledPlugins.has(id);
+
+    setting.nameEl.empty();
+    setting.nameEl.createEl('a', {
+      text: manifest?.name || id,
+      href: `obsidian://show-plugin?id=${id}`,
     });
 
-    const ownSettings = containerEl.createDiv({ cls: 'plugin-toggle-settings-block' });
-    ownSettings.createDiv({ text: 'Popup', cls: 'plugin-toggle-settings-block-title' });
+    setting.settingEl.addClass(isEnabled ? 'plugin-toggle-enabled' : 'plugin-toggle-disabled');
 
-    new Setting(ownSettings)
-      .setName('Show settings row')
-      .setDesc('Show a row with a button that opens this plugin\'s settings at the bottom of the popup.')
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.showSettingsRow)
-          .onChange(async (value) => {
-            this.plugin.settings.showSettingsRow = value;
-            await this.plugin.saveSettings();
-          }),
-      );
+    const indicator = setting.settingEl.createSpan({ cls: 'plugin-toggle-indicator' });
+    setting.settingEl.prepend(indicator);
 
-    new Setting(ownSettings)
-      .setName('Popup scale')
-      .setDesc('Scale of the plugin toggle popup.')
-      .addSlider((slider) =>
-        slider
-          .setLimits(0.75, 1.5, 0.05)
-          .setValue(this.plugin.settings.popupScale)
-          .setDynamicTooltip()
-          .onChange(async (value) => {
-            this.plugin.settings.popupScale = value;
-            await this.plugin.saveSettings();
-          }),
-      );
+    const gearIcon = setting.controlEl.createSpan({ cls: 'plugin-toggle-gear' });
+    setIcon(gearIcon, 'settings');
+    gearIcon.setAttribute('aria-label', 'Plugin settings');
+    gearIcon.addEventListener('click', () => {
+      app.setting.openTabById(id);
+    });
 
-    const app = this.app as AppWithInternals;
-    const manifests = app.plugins.manifests;
-    const enabledPlugins = app.plugins.enabledPlugins;
-
-    Object.entries(manifests)
-      .sort(([, a], [, b]) => a.name.localeCompare(b.name))
-      .forEach(([id, manifest]) => {
-        const isEnabled = enabledPlugins.has(id);
-
-        const setting = new Setting(containerEl)
-          .setDesc(manifest.description || '');
-
-        setting.nameEl.empty();
-        setting.nameEl.createEl('a', {
-          text: manifest.name || id,
-          href: `obsidian://show-plugin?id=${id}`,
-        });
-
-        if (isEnabled) {
-          setting.settingEl.addClass('plugin-toggle-enabled');
-        } else {
-          setting.settingEl.addClass('plugin-toggle-disabled');
-        }
-
-        const indicator = setting.settingEl.createSpan({ cls: 'plugin-toggle-indicator' });
-        setting.settingEl.prepend(indicator);
-
-        const gearIcon = setting.controlEl.createSpan({ cls: 'plugin-toggle-gear' });
-        setIcon(gearIcon, 'settings');
-        gearIcon.setAttribute('aria-label', 'Plugin settings');
-        gearIcon.addEventListener('click', () => {
-          app.setting.openTabById(id);
-        });
-
-        setting.addToggle((toggle) =>
-          toggle
-            .setValue(this.plugin.settings.managedPlugins[id]?.toggle ?? false)
-            .onChange(async (value) => {
-              const existing = this.plugin.settings.managedPlugins[id];
-              this.plugin.settings.managedPlugins[id] = {
-                toggle: value,
-                hotkeys: existing?.hotkeys || [],
-              };
-              await this.plugin.saveSettings();
-            }),
-        );
-      });
+    setting.addToggle((toggle) =>
+      toggle
+        .setValue(this.plugin.settings.managedPlugins[id]?.toggle ?? false)
+        .onChange(async (value) => {
+          const existing = this.plugin.settings.managedPlugins[id];
+          this.plugin.settings.managedPlugins[id] = {
+            toggle: value,
+            hotkeys: existing?.hotkeys || [],
+          };
+          await this.plugin.saveSettings();
+        }),
+    );
   }
 }

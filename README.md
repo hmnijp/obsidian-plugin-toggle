@@ -28,7 +28,7 @@ Select the toggle next to a plugin to enable or disable it.
 ## Installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/hmnijp/obsidian-plugin-toggle/releases).
-2. Copy them to `VaultFolder/.obsidian/plugins/obsidian-plugin-toggle/`.
+2. Copy them to `VaultFolder/.obsidian/plugins/plugin-toggle/`.
 3. Enable the plugin in **Settings → Community plugins**.
 
 ### BRAT

@@ -1,5 +1,5 @@
 {
-  "name": "obsidian-plugin-toggle",
+  "name": "plugin-toggle",
   "version": "1.1.0",
   "description": "Quickly enable and disable plugins from the status bar",
   "main": "main.js",

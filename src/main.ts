@@ -1,11 +1,16 @@
 import { Plugin, setIcon } from 'obsidian';
 import { type PluginToggleSettings, type PluginEntry, DEFAULT_SETTINGS, PluginToggleSettingTab } from './settings';
+import { type AppWithInternals } from './types';
 import { PluginTogglePopup } from './ui/popup';
 
 export default class PluginTogglePlugin extends Plugin {
   settings!: PluginToggleSettings;
   popup: PluginTogglePopup | null = null;
   registeredPluginIds: string[] = [];
+
+  get appInternal(): AppWithInternals {
+    return this.app as AppWithInternals;
+  }
 
   private getPluginCommandId(pluginId: string): string {
     return `toggle-${pluginId}`;
@@ -16,7 +21,7 @@ export default class PluginTogglePlugin extends Plugin {
   }
 
   private addPluginCommand(pluginId: string) {
-    const manifests = (this.app as any).plugins.manifests as Record<string, any>;
+    const manifests = this.appInternal.plugins.manifests;
     const manifest = manifests[pluginId];
     const name = manifest?.name || pluginId;
 
@@ -24,7 +29,7 @@ export default class PluginTogglePlugin extends Plugin {
       id: this.getPluginCommandId(pluginId),
       name: `Toggle: ${name}`,
       callback: async () => {
-        const plugins = (this.app as any).plugins;
+        const plugins = this.appInternal.plugins;
         if (plugins.enabledPlugins.has(pluginId)) {
           await plugins.disablePluginAndSave(pluginId);
         } else {
@@ -38,9 +43,9 @@ export default class PluginTogglePlugin extends Plugin {
     const entry = this.settings.managedPlugins[pluginId];
     if (entry?.hotkeys && entry.hotkeys.length > 0) {
       try {
-        const km = (this.app as any).hotkeyManager;
+        const km = this.appInternal.hotkeyManager;
         if (km) {
-          const customKeys = km.customKeys as Record<string, unknown> | undefined;
+          const customKeys = km.customKeys;
           if (customKeys) {
             customKeys[this.getHotkeyId(pluginId)] = entry.hotkeys;
             if (km.save) km.save();
@@ -76,7 +81,7 @@ export default class PluginTogglePlugin extends Plugin {
       callback: () => this.togglePopup(),
     });
 
-    this.addRibbonIcon('puzzle', 'Plugin Toggle: Open overlay', () => this.togglePopup());
+    this.addRibbonIcon('puzzle', 'Plugin toggle: open overlay', () => this.togglePopup());
 
     const item = this.addStatusBarItem();
     setIcon(item, 'puzzle');
@@ -119,7 +124,7 @@ export default class PluginTogglePlugin extends Plugin {
 
     for (const id of this.registeredPluginIds) {
       try {
-        const km = (this.app as any).hotkeyManager;
+        const km = this.appInternal.hotkeyManager;
         if (km?.customKeys) {
           const hotkeys = km.customKeys[this.getHotkeyId(id)] as { modifiers: string | null; key: string | null }[] | undefined;
           if (hotkeys && hotkeys.length > 0) {
@@ -164,6 +169,8 @@ export default class PluginTogglePlugin extends Plugin {
           }
         }
       }
-    } catch {}
+    } catch (e) {
+      console.warn('Plugin Toggle: failed to reload settings', e);
+    }
   }
 }

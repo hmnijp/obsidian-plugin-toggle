@@ -1,7 +1,6 @@
 import { Setting, setIcon } from 'obsidian';
+import type { PluginManifest } from 'obsidian';
 import type PluginTogglePlugin from '../main';
-
-type PluginManifestLike = { name?: string };
 
 export class PluginTogglePopup {
   plugin: PluginTogglePlugin;
@@ -15,7 +14,7 @@ export class PluginTogglePopup {
     this.plugin = plugin;
   }
 
-  private getShownIds(manifests: Record<string, PluginManifestLike>): string[] {
+  private getShownIds(manifests: Record<string, PluginManifest>): string[] {
     const byName = (a: string, b: string) =>
       (manifests[a]?.name || a).localeCompare(manifests[b]?.name || b);
 
@@ -70,8 +69,8 @@ export class PluginTogglePopup {
   private render() {
     this.containerEl.empty();
 
-    const manifests = (this.plugin.app as any).plugins.manifests as Record<string, PluginManifestLike>;
-    const enabledPlugins = (this.plugin.app as any).plugins.enabledPlugins as Set<string>;
+    const manifests = this.plugin.appInternal.plugins.manifests;
+    const enabledPlugins = this.plugin.appInternal.plugins.enabledPlugins;
 
     const ids = this.getShownIds(manifests);
 
@@ -82,7 +81,7 @@ export class PluginTogglePopup {
     }
 
     for (const id of ids) {
-      const manifest = manifests[id] ?? {};
+      const manifest: Partial<PluginManifest> = manifests[id] ?? {};
       const isEnabled = enabledPlugins.has(id);
 
       const setting = new Setting(this.containerEl)
@@ -93,7 +92,7 @@ export class PluginTogglePopup {
       gearIcon.setAttribute('aria-label', 'Plugin settings');
       gearIcon.addEventListener('click', (e) => {
         e.stopPropagation();
-        const setting = (this.plugin.app as any).setting;
+        const setting = this.plugin.appInternal.setting;
         setting.open();
         setting.openTabById(id);
         this.close();
@@ -103,7 +102,7 @@ export class PluginTogglePopup {
           toggle
             .setValue(isEnabled)
             .onChange(async (value) => {
-              const plugins = (this.plugin.app as any).plugins;
+              const plugins = this.plugin.appInternal.plugins;
               if (value) {
                 await plugins.enablePluginAndSave(id);
               } else {
@@ -129,7 +128,7 @@ export class PluginTogglePopup {
       const settingsButton = this.createIconButton(left, 'settings', 'Open plugin toggle settings');
       settingsButton.addEventListener('click', (e) => {
         e.stopPropagation();
-        const setting = (this.plugin.app as any).setting;
+        const setting = this.plugin.appInternal.setting;
         setting.open();
         setting.openTabById(this.plugin.manifest.id);
         this.close();

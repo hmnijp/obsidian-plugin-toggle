@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting, setIcon } from 'obsidian';
 import type PluginTogglePlugin from './main';
+import type { AppWithInternals } from './types';
 
 export interface PluginEntry {
   toggle: boolean;
@@ -37,7 +38,7 @@ export class PluginToggleSettingTab extends PluginSettingTab {
     });
 
     const ownSettings = containerEl.createDiv({ cls: 'plugin-toggle-settings-block' });
-    ownSettings.createDiv({ text: 'Plugin settings', cls: 'plugin-toggle-settings-block-title' });
+    ownSettings.createDiv({ text: 'Popup', cls: 'plugin-toggle-settings-block-title' });
 
     new Setting(ownSettings)
       .setName('Show settings row')
@@ -65,8 +66,9 @@ export class PluginToggleSettingTab extends PluginSettingTab {
           }),
       );
 
-    const manifests = (this.app as any).plugins.manifests as Record<string, any>;
-    const enabledPlugins = (this.app as any).plugins.enabledPlugins as Set<string>;
+    const app = this.app as AppWithInternals;
+    const manifests = app.plugins.manifests;
+    const enabledPlugins = app.plugins.enabledPlugins;
 
     Object.entries(manifests)
       .sort(([, a], [, b]) => a.name.localeCompare(b.name))
@@ -95,7 +97,7 @@ export class PluginToggleSettingTab extends PluginSettingTab {
         setIcon(gearIcon, 'settings');
         gearIcon.setAttribute('aria-label', 'Plugin settings');
         gearIcon.addEventListener('click', () => {
-          (this.app as any).setting.openTabById(id);
+          app.setting.openTabById(id);
         });
 
         setting.addToggle((toggle) =>
